@@ -1,0 +1,884 @@
+{
+  "database_info": {
+    "engine": "sqlite3",
+    "name": "/Users/apple/Desktop/apps/backend/db.sqlite3",
+    "host": "",
+    "port": "",
+    "user": ""
+  },
+  "analysis_timestamp": "2025-11-24T03:47:48.742540",
+  "tables": [
+    {
+      "name": "accounts_role",
+      "app": "accounts",
+      "model_name": "Role",
+      "record_count": 4,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "name",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": true,
+          "primary_key": false,
+          "max_length": 50,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "slug",
+          "type": "SlugField",
+          "null": false,
+          "blank": false,
+          "unique": true,
+          "primary_key": false,
+          "max_length": 50,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "is_active",
+          "type": "BooleanField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "True"
+        },
+        {
+          "name": "created_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        }
+      ],
+      "sample_records": [
+        {
+          "id": "1",
+          "name": "Yönetici",
+          "slug": "admin",
+          "is_active": "True",
+          "created_at": "2025-11-08T00:40:33.190280",
+          "updated_at": "2025-11-12T02:31:00.033743"
+        },
+        {
+          "id": "5",
+          "name": "Servis Hesabı (Entegrasyon)",
+          "slug": "integration",
+          "is_active": "True",
+          "created_at": "2025-11-08T00:40:33.198015",
+          "updated_at": "2025-11-12T02:31:00.035131"
+        },
+        {
+          "id": "6",
+          "name": "Üye (Müşteri)",
+          "slug": "member",
+          "is_active": "True",
+          "created_at": "2025-11-12T02:30:34.236093",
+          "updated_at": "2025-11-12T02:31:00.036103"
+        },
+        {
+          "id": "7",
+          "name": "Partner (Satıcı)",
+          "slug": "partner",
+          "is_active": "True",
+          "created_at": "2025-11-12T02:30:34.239778",
+          "updated_at": "2025-11-12T02:31:00.036842"
+        }
+      ]
+    },
+    {
+      "name": "accounts_userrole",
+      "app": "accounts",
+      "model_name": "UserRole",
+      "record_count": 6,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "user_id",
+          "type": "OneToOneField",
+          "null": false,
+          "blank": false,
+          "unique": true,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "role_id",
+          "type": "ForeignKey",
+          "null": true,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "created_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        }
+      ],
+      "sample_records": [
+        {
+          "id": "1",
+          "created_at": "2025-11-08T00:42:11.595203",
+          "updated_at": "2025-11-08T00:42:11.597082",
+          "role_id": "6",
+          "user_id": "1"
+        },
+        {
+          "id": "2",
+          "created_at": "2025-11-08T00:42:11.601097",
+          "updated_at": "2025-11-08T00:42:11.602461",
+          "role_id": "7",
+          "user_id": "2"
+        },
+        {
+          "id": "3",
+          "created_at": "2025-11-08T00:42:11.605038",
+          "updated_at": "2025-11-08T00:42:11.606271",
+          "role_id": "6",
+          "user_id": "3"
+        },
+        {
+          "id": "4",
+          "created_at": "2025-11-14T12:30:20.427599",
+          "updated_at": "2025-11-14T12:30:20.427621",
+          "role_id": "7",
+          "user_id": "4"
+        },
+        {
+          "id": "5",
+          "created_at": "2025-11-14T12:30:21.137797",
+          "updated_at": "2025-11-14T12:30:21.137819",
+          "role_id": "7",
+          "user_id": "5"
+        }
+      ]
+    },
+    {
+      "name": "main_app_bookingorder",
+      "app": "main_app",
+      "model_name": "BookingOrder",
+      "record_count": 1,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "created_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "buyer_id",
+          "type": "ForeignKey",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "product_id",
+          "type": "ForeignKey",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "slot_id",
+          "type": "ForeignKey",
+          "null": true,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "amount",
+          "type": "DecimalField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "currency",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 3,
+          "default": "TRY"
+        },
+        {
+          "name": "status",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 16,
+          "default": "pending"
+        }
+      ],
+      "sample_records": [
+        {
+          "id": "1",
+          "created_at": "2025-11-08T00:50:20.587218",
+          "updated_at": "2025-11-08T00:50:20.587236",
+          "amount": "2500",
+          "currency": "TRY",
+          "status": "pending",
+          "buyer_id": "3",
+          "product_id": "1",
+          "slot_id": "1"
+        }
+      ]
+    },
+    {
+      "name": "main_app_bookingproduct",
+      "app": "main_app",
+      "model_name": "BookingProduct",
+      "record_count": 1,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "created_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "owner_id",
+          "type": "ForeignKey",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "title",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 140,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "slug",
+          "type": "SlugField",
+          "null": false,
+          "blank": false,
+          "unique": true,
+          "primary_key": false,
+          "max_length": 160,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "description",
+          "type": "TextField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "base_price",
+          "type": "DecimalField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "currency",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 3,
+          "default": "TRY"
+        },
+        {
+          "name": "status",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 16,
+          "default": "draft"
+        },
+        {
+          "name": "capacity",
+          "type": "PositiveIntegerField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "1"
+        }
+      ],
+      "sample_records": [
+        {
+          "id": "1",
+          "created_at": "2025-11-08T00:50:20.584387",
+          "updated_at": "2025-11-08T00:50:20.584408",
+          "title": "Mersin Yat Turu 1762563020",
+          "slug": "mersin-yat-turu-1762563020",
+          "description": "",
+          "base_price": "2500",
+          "currency": "TRY",
+          "status": "published",
+          "capacity": "12",
+          "owner_id": "2"
+        }
+      ]
+    },
+    {
+      "name": "main_app_bookingslot",
+      "app": "main_app",
+      "model_name": "BookingSlot",
+      "record_count": 1,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "created_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "product_id",
+          "type": "ForeignKey",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "start",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "end",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "capacity",
+          "type": "PositiveIntegerField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "1"
+        },
+        {
+          "name": "remaining",
+          "type": "PositiveIntegerField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "1"
+        },
+        {
+          "name": "price_override",
+          "type": "DecimalField",
+          "null": true,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "is_active",
+          "type": "BooleanField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "True"
+        }
+      ],
+      "sample_records": [
+        {
+          "id": "1",
+          "created_at": "2025-11-08T00:50:20.585826",
+          "updated_at": "2025-11-08T00:50:20.585844",
+          "start": "2025-11-09T00:50:20.585588",
+          "end": "2025-11-09T01:50:20.585602",
+          "capacity": "12",
+          "remaining": "12",
+          "price_override": "None",
+          "is_active": "True",
+          "product_id": "1"
+        }
+      ]
+    },
+    {
+      "name": "main_app_listing",
+      "app": "main_app",
+      "model_name": "Listing",
+      "record_count": 1,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "created_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "owner_id",
+          "type": "ForeignKey",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "title",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 140,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "slug",
+          "type": "SlugField",
+          "null": false,
+          "blank": false,
+          "unique": true,
+          "primary_key": false,
+          "max_length": 160,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "description",
+          "type": "TextField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "price",
+          "type": "DecimalField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "currency",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 3,
+          "default": "TRY"
+        },
+        {
+          "name": "status",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 16,
+          "default": "draft"
+        }
+      ],
+      "sample_records": [
+        {
+          "id": "1",
+          "created_at": "2025-11-08T00:50:20.580878",
+          "updated_at": "2025-11-08T00:50:20.581207",
+          "title": "Test Gulet 1762563020",
+          "slug": "test-gulet-1762563020",
+          "description": "",
+          "price": "1000000",
+          "currency": "TRY",
+          "status": "published",
+          "owner_id": "1"
+        }
+      ]
+    },
+    {
+      "name": "main_app_partnerprofile",
+      "app": "main_app",
+      "model_name": "PartnerProfile",
+      "record_count": 2,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "created_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "updated_at",
+          "type": "DateTimeField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "user_id",
+          "type": "OneToOneField",
+          "null": false,
+          "blank": false,
+          "unique": true,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "business_name",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 255,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "slug",
+          "type": "SlugField",
+          "null": false,
+          "blank": false,
+          "unique": true,
+          "primary_key": false,
+          "max_length": 255,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "city",
+          "type": "CharField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 100,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "district",
+          "type": "CharField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 100,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "address",
+          "type": "TextField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "sector",
+          "type": "CharField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 255,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "phone",
+          "type": "CharField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 50,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "email",
+          "type": "EmailField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 254,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "description",
+          "type": "TextField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "profile_image",
+          "type": "CharField",
+          "null": false,
+          "blank": true,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 255,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        }
+      ],
+      "sample_records": [
+        {
+          "id": "1",
+          "created_at": "2025-11-14T12:30:20.433328",
+          "updated_at": "2025-11-14T12:31:03.425368",
+          "business_name": "korhan yatçılık test",
+          "slug": "korhan-yatcilik-test",
+          "city": "Mersin",
+          "district": "Yenişehir",
+          "address": "eğriçam mahallesi adnan menderes bulvarı no33 mersin marina",
+          "sector": "yatçılık, organizasyon",
+          "phone": "05443559554",
+          "email": "canankorhan@gmail.com",
+          "description": "Mersin marinada eşsiz organizasyon ve yat turlarının vazgeçilmez adresi Korhan Yatçılık",
+          "profile_image": "",
+          "user_id": "4"
+        },
+        {
+          "id": "2",
+          "created_at": "2025-11-14T12:30:21.140090",
+          "updated_at": "2025-11-14T12:31:04.126699",
+          "business_name": "Natali Yatçılık",
+          "slug": "natali-yatcilik",
+          "city": "Mersin",
+          "district": "Yenişehir",
+          "address": "eğriçam mahallesi adnan menderes bulvarı no33 mersin marina",
+          "sector": "yatçılık, organizasyon",
+          "phone": "05445435566",
+          "email": "bulentkocak@gmail.com",
+          "description": "Mersin marinada unutulmaz deneyimler için hemen iletişime geçin",
+          "profile_image": "",
+          "user_id": "5"
+        }
+      ]
+    },
+    {
+      "name": "main_app_service",
+      "app": "main_app",
+      "model_name": "Service",
+      "record_count": 0,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BigAutoField",
+          "null": false,
+          "blank": true,
+          "unique": true,
+          "primary_key": true,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "title",
+          "type": "CharField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "max_length": 255,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "description",
+          "type": "TextField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        },
+        {
+          "name": "price",
+          "type": "DecimalField",
+          "null": false,
+          "blank": false,
+          "unique": false,
+          "primary_key": false,
+          "default": "<class 'django.db.models.fields.NOT_PROVIDED'>"
+        }
+      ],
+      "sample_records": []
+    }
+  ],
+  "summary": {
+    "total_tables": 8,
+    "total_records": 16
+  }
+}

@@ -1,0 +1,41 @@
+# --- Python / Django genel ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Sanal ortam klasörleri (her ihtimale karşı)
+.venv/
+venv/
+env/
+
+# Log dosyaları
+*.log
+
+# Django - static & media (prod sunucuda collectstatic / media ayrıdır)
+staticfiles/
+static/
+media/
+
+# SQLite (ileride kullanırsan)
+db.sqlite3
+
+# Ortam değişkenleri (çok önemli!)
+.env
+.env.*
+*.env
+
+# Test / coverage
+.coverage
+htmlcov/
+pytest.cache/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Sistem dosyaları
+Thumbs.db

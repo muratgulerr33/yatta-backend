@@ -1,0 +1,22 @@
+# Backend Systemd Servis Dosyası Güncellemesi
+# Bu dosya /etc/systemd/system/yatta-backend.service içine EnvironmentFile eklenmesi için
+
+[Unit]
+Description=Yatta Django Backend
+After=network.target
+
+[Service]
+Type=simple
+User=yatta
+WorkingDirectory=/home/yatta/apps/backend
+ExecStart=/home/yatta/apps/backend/.venv/bin/gunicorn core.wsgi:application --bind 0.0.0.0:8000
+Restart=always
+RestartSec=5
+Environment="DJANGO_SETTINGS_MODULE=core.settings"
+Environment="PYTHONUNBUFFERED=1"
+# .env dosyasını yükle (OpenAI API key için)
+EnvironmentFile=/home/yatta/apps/backend/.env
+
+[Install]
+WantedBy=multi-user.target
+
