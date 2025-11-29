@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from .models import Role, UserRole
+from main_app.models import MemberProfile
 
 User = get_user_model()
 
@@ -96,14 +97,14 @@ class LoginSerializer(serializers.Serializer):
 class UserSerializer(serializers.ModelSerializer):
     role = serializers.SerializerMethodField()
     groups = serializers.SerializerMethodField()
-    phone = serializers.SerializerMethodField()
-    city = serializers.SerializerMethodField()
-    district = serializers.SerializerMethodField()
+    phone = serializers.CharField(required=False, allow_blank=True, max_length=32, write_only=False)
+    city = serializers.CharField(required=False, allow_blank=True, max_length=100, write_only=False)
+    district = serializers.CharField(required=False, allow_blank=True, max_length=100, write_only=False)
 
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'groups', 'is_active', 'phone', 'city', 'district']
-        read_only_fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'groups', 'is_active', 'phone', 'city', 'district']
+        read_only_fields = ['id', 'username', 'email', 'role', 'groups', 'is_active']
 
     def get_role(self, obj):
         try:
@@ -117,21 +118,48 @@ class UserSerializer(serializers.ModelSerializer):
     def get_groups(self, obj):
         return list(obj.groups.values_list('name', flat=True))
 
-    def get_phone(self, obj):
+    def to_representation(self, instance):
+        """Read işlemlerinde phone, city, district değerlerini MemberProfile'dan al"""
+        representation = super().to_representation(instance)
         try:
-            return obj.member_profile.phone if hasattr(obj, 'member_profile') and obj.member_profile else ''
+            if hasattr(instance, 'member_profile') and instance.member_profile:
+                representation['phone'] = instance.member_profile.phone or ''
+                representation['city'] = instance.member_profile.city or ''
+                representation['district'] = instance.member_profile.district or ''
+            else:
+                representation['phone'] = ''
+                representation['city'] = ''
+                representation['district'] = ''
         except:
-            return ''
+            representation['phone'] = ''
+            representation['city'] = ''
+            representation['district'] = ''
+        return representation
 
-    def get_city(self, obj):
-        try:
-            return obj.member_profile.city if hasattr(obj, 'member_profile') and obj.member_profile else ''
-        except:
-            return ''
+    def update(self, instance, validated_data):
+        """Update işlemlerinde first_name, last_name ve MemberProfile'ı güncelle"""
+        # User modelindeki alanları güncelle
+        first_name = validated_data.pop('first_name', None)
+        last_name = validated_data.pop('last_name', None)
+        phone = validated_data.pop('phone', None)
+        city = validated_data.pop('city', None)
+        district = validated_data.pop('district', None)
 
-    def get_district(self, obj):
-        try:
-            return obj.member_profile.district if hasattr(obj, 'member_profile') and obj.member_profile else ''
-        except:
-            return ''
+        if first_name is not None:
+            instance.first_name = first_name
+        if last_name is not None:
+            instance.last_name = last_name
+        instance.save()
+
+        # MemberProfile'ı güncelle veya oluştur
+        member_profile, created = MemberProfile.objects.get_or_create(user=instance)
+        if phone is not None:
+            member_profile.phone = phone
+        if city is not None:
+            member_profile.city = city
+        if district is not None:
+            member_profile.district = district
+        member_profile.save()
+
+        return instance
 

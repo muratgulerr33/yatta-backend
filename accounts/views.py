@@ -89,14 +89,29 @@ def login_view(request):
     }, status=status.HTTP_400_BAD_REQUEST)
 
 
-@api_view(['GET'])
+@api_view(['GET', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def me_view(request):
-    """Mevcut kullanıcı bilgilerini döndürür"""
-    return Response({
-        'success': True,
-        'user': UserSerializer(request.user).data
-    }, status=status.HTTP_200_OK)
+    """Mevcut kullanıcı bilgilerini döndürür veya günceller"""
+    if request.method == 'GET':
+        return Response({
+            'success': True,
+            'user': UserSerializer(request.user).data
+        }, status=status.HTTP_200_OK)
+    
+    elif request.method == 'PATCH':
+        serializer = UserSerializer(request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                'success': True,
+                'message': 'Profil bilgileri güncellendi',
+                'user': UserSerializer(request.user).data
+            }, status=status.HTTP_200_OK)
+        return Response({
+            'success': False,
+            'errors': serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['POST'])
