@@ -119,7 +119,7 @@ class Listing(TimeStampedModel):
     # V1 Domain Alanları - Motor
     engine_count = models.PositiveIntegerField(null=True, blank=True)
     fuel_type = models.CharField(max_length=32, choices=FuelType.choices, blank=True)
-    engine_info_note = models.TextField(blank=True)
+    engine_info_note = models.TextField(blank=True, null=True)
     
     # V1 Domain Alanları - Satıcı Bilgileri
     seller_type = models.CharField(max_length=32, choices=SellerType.choices, blank=True)

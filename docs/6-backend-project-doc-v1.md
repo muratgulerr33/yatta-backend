@@ -117,6 +117,8 @@ echo "=== TAMAM ==="
 
 ## 8) RBAC V2 — Rol ve Yetkilendirme Sistemi (Kasım 2025)
 
+> **Güncel durum (RBAC V2.1):** Seller rolü kaldırıldı, yeni kullanıcılar otomatik `member` rolüyle oluşturuluyor. Ayrıntılar için bkz. `12-backend-05-rbac-v2.1-member-default-v1.md`.
+
 ### ✅ Durum: Tamamlandı
 
 **RBAC V2 Modeli:**
@@ -221,10 +223,11 @@ class IsAdmin(IsAuthenticated):
 - `BoatType`: `MOTOR_YAT`, `YELKENLI`, `KATAMARAN`, `SÜPER_YAT`, `SPORTIF`, `DİĞER`
 - `HullType`: `FİBERGLASS`, `ALUMINYUM`, `AHŞAP`, `ÇELİK`, `KOMPOZİT`, `DİĞER`
 - `LicenseType`: `ÖZEL`, `TİCARİ`
-- `UsageType`: `TİCARİ`, `ÖZEL`, `KİRALAMA`, `DİĞER`
 - `FuelType`: `BENZİN`, `DİZEL`, `ELEKTRİK`, `HİBRİT`, `DİĞER`
-- `SellerType`: `SAHİBİ`, `BAYİ`, `BROKER`, `DİĞER`
+- `SellerType`: `SAHİBİNDEN`, `EMLAKÇIDAN`, `BROKER`, `DİĞER` (Güncel 2025: `SAHİBİ` → `SAHİBİNDEN` olarak güncellendi)
 - `RegistryCountry`: `TR`, `US`, `GB`, `MT`, `NL`, `FR`, `IT`, `ES`, `GR`, `DİĞER`
+
+> **Not (2025-11-30):** `UsageType` enum'u ve `Listing.usage_type` alanı kaldırıldı. Artık kullanılmamaktadır.
 
 **Booking Enum'ları:**
 - `TimeModelChoices`: `HOURLY`, `DAILY`, `NIGHTLY`, `FLEXIBLE`
@@ -273,15 +276,16 @@ class IsAdmin(IsAuthenticated):
 - `capacity_people`: PositiveIntegerField
 - `cabin_count`: PositiveIntegerField
 
-**V1 Domain Alanları — Gövde & Ruhsat / Kullanım:**
+**V1 Domain Alanları — Gövde & Ruhsat:**
 - `hull_type`: CharField (choices: HullType)
 - `license_type`: CharField (choices: LicenseType)
-- `usage_type`: CharField (choices: UsageType)
+
+> **Not (2025-11-30):** `usage_type` alanı kaldırıldı.
 
 **V1 Domain Alanları — Motor:**
 - `engine_count`: PositiveIntegerField
 - `fuel_type`: CharField (choices: FuelType)
-- `engine_info_note`: TextField
+- `engine_info_note`: TextField (null=True, blank=True) (Güncel 2025-12-01: Opsiyonel yapıldı, migration: `0010_alter_listing_engine_info_note.py`)
 
 **V1 Domain Alanları — Satıcı Bilgileri:**
 - `seller_type`: CharField (choices: SellerType)
@@ -474,20 +478,23 @@ class IsAdmin(IsAuthenticated):
 
 **ListingViewSet:**
 - **Actions:** `list`, `retrieve`, `create`, `update`, `destroy`, `mine` (custom)
-- **Permissions:** 
+- **Permissions (Güncel 2025-12-03 - RBAC V2.1):** 
   - `list`, `retrieve`: `AllowAny`
-  - Mutasyonlar: `IsAuthenticated`, `InSellerGroup`
+  - Mutasyonlar: `IsAuthenticated()` (artık tüm login kullanıcılar için açık)
+  - `mine` action: `IsAuthenticated()` (önceden: `IsAuthenticated() + IsSellerListing()`)
 - **Filtreleme:** `boat_type`, `location_province`, `price_on_request`, `min_price`, `max_price`, `year_built_min`, `year_built_max`
 - **Queryset:** Public listelerde sadece `status=PUBLISHED` gösterilir
+- **Güvenlik:** Owner filtreleri korundu - kullanıcılar sadece kendi ilanlarını güncelleyip silebilir
 
 **ListingMediaViewSet:**
 - **Actions:** `list`, `retrieve`, `create`, `update`, `destroy`
-- **Permissions:**
+- **Permissions (Güncel 2025-12-03 - RBAC V2.1):**
   - `list`, `retrieve`: `AllowAny`
-  - Mutasyonlar: `IsAuthenticated`, `InSellerGroup`
+  - Mutasyonlar: `IsAuthenticated()` (artık tüm login kullanıcılar için açık)
 - **Özellikler:** 
   - `is_cover` kontrolü (her listing için tek kapak fotoğrafı)
   - `order` otomatik atama
+  - Owner kontrolleri: `perform_create()` ve `perform_update()` içinde owner kontrolü devam ediyor
 
 **BookingProductViewSet:**
 - **Actions:** `list`, `retrieve`, `create`, `update`, `destroy`
@@ -512,6 +519,14 @@ class IsAdmin(IsAuthenticated):
 - **Permission:** `AllowAny`
 - **Endpoint:** `/api/v1/partners/{slug}/`
 
+**FavoriteViewSet (Güncel 2025-11-29):**
+- **Actions:** `list`, `retrieve`, `create`, `destroy`
+- **Permissions:**
+  - `list`, `retrieve`: `IsAuthenticated` (sadece kendi favorileri)
+  - Mutasyonlar: `IsAuthenticated`
+- **Endpoint:** `/api/v1/favorites/`
+- **Özellikler:** Kullanıcılar listing'leri favorilerine ekleyip çıkarabilir
+
 ### 📝 Serializer'lar
 
 **Dosya:** `main_app/serializers.py`
@@ -526,7 +541,8 @@ class IsAdmin(IsAuthenticated):
 
 **ListingSerializer:**
 - **Fields:** Tüm Listing model alanları + `media` (nested)
-- **Validation:** V1 zorunlu alan kontrolü (boat_type, location_province, year_built, brand_name, model_name, length_m, capacity_people, cabin_count, hull_type, license_type, usage_type, engine_count, fuel_type, seller_type, contact_phone)
+- **Validation (Güncel 2025-11-30):** V1 zorunlu alan kontrolü (boat_type, location_province, year_built, brand_name, model_name, length_m, capacity_people, cabin_count, hull_type, license_type, engine_count, fuel_type, seller_type, contact_phone)
+  - **Not:** `usage_type` alanı kaldırıldı, validation'dan çıkarıldı
 - **Price validation:** `price_on_request=False` ise `price` zorunlu
 
 **BookingProductSerializer:**
@@ -541,18 +557,106 @@ class IsAdmin(IsAuthenticated):
 **PartnerPublicProfileSerializer:**
 - **Fields:** PartnerProfile model alanları (public görünüm)
 
+**Dosya:** `accounts/serializers.py` (Güncel 2025-11-30)
+
+**RegisterSerializer:**
+- **Fields:** `username`, `email`, `password`, `password_confirm`
+- **Validation:** Şifre eşleşme kontrolü, email format kontrolü
+- **Kullanım:** Kullanıcı kayıt işlemi için
+
+**LoginSerializer:**
+- **Fields:** `username` (veya `email`), `password`
+- **Validation:** Kullanıcı doğrulama
+- **Kullanım:** Kullanıcı giriş işlemi için (JWT token HttpOnly cookie olarak döner)
+
+**UserSerializer:**
+- **Fields:** `id`, `username`, `email`, `first_name`, `last_name`
+- **Read-only:** `id`
+- **Kullanım:** Kullanıcı profil bilgileri için (`/api/v1/users/me/` endpoint'i)
+
 ---
 
-## 10) Veritabanı — Durum & Plan
-- **Durum:** RBAC V2 tamamlandı; Listing ve Booking modelleri genişletildi; migrations uygulanabilir durumda.  
+## 10) Authentication Sistemi — Cookie JWT (Güncel 2025-12-03)
+
+### ✅ Durum: Tamamlandı
+
+**Cookie JWT Authentication:**
+- JWT token'ları HttpOnly cookie olarak set edilir
+- Cookie'den okuyabilen custom authentication class: `CookieJWTAuthentication`
+- Frontend'de `credentials: "include"` ile tüm API isteklerinde cookie'ler otomatik gönderilir
+
+**Dosya:** `core/authentication.py`
+
+```python
+class CookieJWTAuthentication(BaseAuthentication):
+    """JWT token'ları HttpOnly cookie'den okuyan authentication class"""
+    def authenticate(self, request):
+        # Cookie'den JWT token'ı okur ve doğrular
+        # ...
+```
+
+**Settings Konfigürasyonu:**
+- `REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES']` içinde `CookieJWTAuthentication` eklenir
+- CORS ayarları `credentials: "include"` için yapılandırılmıştır
+
+**Frontend Entegrasyonu:**
+- `lib/api.ts` içinde `request` fonksiyonuna `credentials: "include"` eklendi
+- `lib/api/auth.ts` içinde login/register işlemleri cookie tabanlı çalışır
+- `contexts/AuthContext.tsx` içinde cookie'den authentication durumu kontrol edilir
+
+**API Endpoint'leri:**
+- `POST /api/v1/auth/register/` — Kullanıcı kaydı (RegisterSerializer)
+- `POST /api/v1/auth/login/` — Kullanıcı girişi (LoginSerializer, JWT token HttpOnly cookie olarak döner)
+- `GET /api/v1/users/me/` — Mevcut kullanıcı bilgileri (UserSerializer, IsAuthenticated, CookieJWTAuthentication)
+
+**Dosya:** `core_app/views.py` (Güncel 2025-11-30)
+- Login/Register view'leri JWT token'ı HttpOnly cookie olarak set eder
+- `/me` endpoint'i cookie'den authentication yapar
+
+**Kullanım:**
+- Login/Register işlemleri sonrası JWT token HttpOnly cookie olarak set edilir
+- Tüm API isteklerinde cookie otomatik gönderilir (`credentials: "include"`)
+- `/me` endpoint'i ile kullanıcı bilgileri alınabilir
+- Logout işleminde cookie temizlenir
+
+**Güncelleme (2025-12-03):**
+- Frontend'de `lib/api.ts` dosyasındaki `request` fonksiyonuna `credentials: "include"` eklendi
+- Bu sayede tüm API isteklerinde cookie'ler otomatik olarak gönderilir
+- Backend'deki Cookie JWT authentication sistemi ile tam uyumlu çalışır
+
+---
+
+## 11) Email Setup (Güncel 2025-11-26)
+
+### ✅ Durum: Tamamlandı
+
+**SMTP E-posta Altyapısı:**
+- Django backend projesine SMTP e-posta altyapısı kuruldu
+- `.env` dosyasına e-posta ayarları eklendi
+- `settings.py`'de email konfigürasyonu yapıldı
+
+**Dokümantasyon:**
+- Detaylı kurulum bilgileri: `backend/docs/BACKEND_EMAIL_SETUP.md`
+
+**Kullanım:**
+- İlan CRUD işlemlerinde email bildirimleri gönderilebilir
+  - İlan oluşturulduğunda email bildirimi
+  - İlan güncellendiğinde email bildirimi
+  - İlan silindiğinde email bildirimi
+  - Email altyapısı: SMTP (BACKEND_EMAIL_SETUP.md referansı)
+- Kullanıcı kayıt/şifre sıfırlama gibi işlemlerde email gönderimi yapılabilir
+
+---
+
+## 12) Veritabanı — Durum & Plan
+- **Durum:** RBAC V2 tamamlandı; Listing ve Booking modelleri genişletildi; migrations uygulanabilir durumda. Cookie JWT authentication aktif.  
 - **Plan (sıradaki):**
-  1. **JWT login** (HttpOnly cookie), `/login` & `/register` formları  
-  2. Korumalı `/profil` yönlendirmeleri  
-  3. Role-based UI sekme görünürlüğü
+  1. Korumalı `/profil` yönlendirmeleri  
+  2. Role-based UI sekme görünürlüğü
 
 ---
 
-## 11) Nginx (özet)
+## 13) Nginx (özet)
 - `yatta.com.tr` → `127.0.0.1:3000` (proxy_pass)  
 - `api.yatta.com.tr` → `127.0.0.1:8000`  
 - **HTTP→HTTPS** kalıcı yönlendirme; **HSTS** aktif.  
@@ -560,7 +664,7 @@ class IsAdmin(IsAuthenticated):
 
 ---
 
-## 12) Hızlı Sağlık Kontrol Komutları
+## 14) Hızlı Sağlık Kontrol Komutları
 ```bash
 # Servisler
 sudo systemctl status yatta-next yatta-backend
@@ -578,14 +682,20 @@ curl -s https://api.yatta.com.tr/health/ping
 
 ---
 
-## 13) Kısa Yol Haritası (2 Hafta)
+## 15) Kısa Yol Haritası (2 Hafta)
 - **Hafta 1:** Role modeli, `User.role` FK, JWT login (cookie), CORS ayarları.  
 - **Hafta 2:** `/login` & `/register`, korumalı `/profil`, Satıcı profil iskeleti, Light tema minör düzeltmeler.  
 - **Riskler:** Cookie/CORS, form doğrulama; **2 gün tampon** ayrıldı.
 
 ---
 
-## 14) Değişiklik Günlüğü
+## 16) Değişiklik Günlüğü
+- **03.12.2025:** Frontend Cookie Credentials Fix - 401 Unauthorized çözümü. `lib/api.ts` dosyasındaki `request` fonksiyonuna `credentials: "include"` eklendi. Tüm API isteklerinde cookie'ler otomatik gönderilir.
+- **03.12.2025:** RBAC V2.1 - seller grubu kaldırma, genel ilan yetkisi (IsAuthenticated). ListingViewSet ve ListingMediaViewSet permission sadeleştirmesi. Cookie JWT authentication sistemi tamamlandı.
+- **01.12.2025:** `engine_info_note` alanı opsiyonel yapıldı (null=True, blank=True). Migration: `0010_alter_listing_engine_info_note.py`.
+- **30.11.2025:** UsageType enum'u ve `Listing.usage_type` alanı kaldırıldı. SellerType enum güncellendi: `SAHİBİ` → `SAHİBİNDEN`, `EMLAKÇIDAN`, `BROKER`, `DİĞER`.
+- **30.11.2025:** Cookie JWT authentication sistemi implementasyonu başladı. `CookieJWTAuthentication` class'ı eklendi.
+- **26.11.2025:** Email setup dokümantasyonu eklendi. SMTP e-posta altyapısı kurulumu tamamlandı.
 - **24.11.2025:** Listing ve Booking modelleri genişletildi; yeni enum'lar, alanlar, ViewSet'ler ve Serializer'lar eklendi. ListingMedia modeli ve API endpoint'leri tamamlandı.
 - **Kasım 2025:** RBAC V2 tamamlandı; eski roller (`buyer`, `seller_booking`, `seller_listing`) taşındı ve temizlendi. Yeni rol yapısı: `admin`, `partner`, `member`, `integration` + `seller` grubu aktif.
 - **07.11.2025:** Tema **Light only** olarak **kilitlendi**; Dark **V1.1 backlog**.

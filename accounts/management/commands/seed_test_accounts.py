@@ -16,9 +16,6 @@ class Command(BaseCommand):
         partner_role = Role.objects.get(slug="partner")
         member_role = Role.objects.get(slug="member")
 
-        # Seller grubu (şimdilik opsiyonel, sadece hazır olsun)
-        seller_group = Group.objects.filter(name="seller").first()
-
         created_or_updated = []
 
         # Helper: user + role oluştur

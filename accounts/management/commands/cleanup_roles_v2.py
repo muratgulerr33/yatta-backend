@@ -2,8 +2,6 @@
 
 from django.core.management.base import BaseCommand
 
-from django.contrib.auth.models import Group
-
 from django.db import transaction
 
 
@@ -21,13 +19,11 @@ class Command(BaseCommand):
 
 
 
-        # Hedef roller/grup
+        # Hedef roller
 
         member = Role.objects.filter(slug="member").first()
 
         partner = Role.objects.filter(slug="partner").first()
-
-        seller_group, _ = Group.objects.get_or_create(name="seller")
 
 
 
@@ -77,7 +73,7 @@ class Command(BaseCommand):
 
 
 
-        # seller_listing -> member + seller(grup)
+        # seller_listing -> member
 
         if r_seller_list and member:
 
@@ -88,10 +84,6 @@ class Command(BaseCommand):
                 ur.role = member
 
                 ur.save(update_fields=["role"])
-
-                if ur.user_id:
-
-                    ur.user.groups.add(seller_group)
 
                 moved["seller_listing"] += 1
 

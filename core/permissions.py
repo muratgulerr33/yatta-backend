@@ -1,55 +1,53 @@
 # core/permissions.py
 
-# RBAC V2: partner/member rolleri ve 'seller' grubu kontrolü
+# RBAC V2: partner/member rolleri
 
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, BasePermission
 
 def _user_role_slug(user):
-    """Kullanıcının Role slug'ını güvenli şekilde döndür (None olabilir)."""
+    """Kullanıcının role slug'ını güvenli şekilde döndür."""
     try:
-        return getattr(getattr(user, 'role_link', None), 'role', None) and user.role_link.role.slug
+        role_link = getattr(user, "role_link", None)
+        role = getattr(role_link, "role", None)
+        return getattr(role, "slug", None)
     except Exception:
         return None
 
+
 class IsPartner(IsAuthenticated):
-    # Amaç: Sadece partner (eski seller_booking) rolüne izin ver
+    """Partner rolü kontrolü"""
     def has_permission(self, request, view):
         if not super().has_permission(request, view):
             return False
-        return _user_role_slug(request.user) == 'partner'
+        return _user_role_slug(request.user) == "partner"
+
 
 class IsMember(IsAuthenticated):
-    # Amaç: Sadece member (eski buyer) rolüne izin ver
+    """Member rolü kontrolü"""
     def has_permission(self, request, view):
         if not super().has_permission(request, view):
             return False
-        return _user_role_slug(request.user) == 'member'
+        return _user_role_slug(request.user) == "member"
 
-class InSellerGroup(IsAuthenticated):
-    # Amaç: 'seller' grubunda olan kullanıcıları doğrula (eski seller_listing kullanıcıları buraya taşınır)
-    def has_permission(self, request, view):
-        if not super().has_permission(request, view):
-            return False
-        return request.user.groups.filter(name='seller').exists()
-
-# --- RBAC V2 geriye dönük uyumluluk (alias) ---
 
 class IsAdmin(IsAuthenticated):
-    # is_superuser veya is_staff ise izin ver
+    """Admin kontrolü (superuser veya staff)"""
     def has_permission(self, request, view):
         if not super().has_permission(request, view):
             return False
-        return bool(getattr(request.user, "is_superuser", False) or getattr(request.user, "is_staff", False))
+        return bool(
+            getattr(request.user, "is_superuser", False)
+            or getattr(request.user, "is_staff", False)
+        )
 
-# V1 -> V2 eşleştirmeleri
-class IsSellerBooking(IsPartner):    # eski ad → yeni rol
-    pass
 
-class IsSellerListing(InSellerGroup):  # eski ad → seller grubu kontrolü
-    pass
+class IsListingOwner(IsAuthenticated):
+    """Sadece ilan sahibi işlem yapabilir (object-level permission)"""
 
-class IsBuyer(IsMember):             # eski ad → yeni rol
-    pass
+    def has_permission(self, request, view):
+        # Genel: sadece login kullanıcı
+        return super().has_permission(request, view)
 
-def _role_slug(user):                # eski yardımcı fonksiyon adı
-    return _user_role_slug(user)
+    def has_object_permission(self, request, view, obj):
+        # İlan sahibi mi?
+        return getattr(obj, "owner_id", None) == getattr(request.user, "id", None)

@@ -8,6 +8,7 @@ User = get_user_model()
 
 
 class RegisterSerializer(serializers.Serializer):
+    username = serializers.CharField(required=False)  # Otomatik doldurulacak
     email = serializers.EmailField(required=True)
     password = serializers.CharField(
         write_only=True,
@@ -15,56 +16,61 @@ class RegisterSerializer(serializers.Serializer):
         min_length=8,
         style={'input_type': 'password'}
     )
-    phone = serializers.CharField(required=False, allow_blank=True, max_length=20)
-    city = serializers.CharField(required=False, allow_blank=True, max_length=100)
-    district = serializers.CharField(required=False, allow_blank=True, max_length=100)
 
-    def validate_email(self, value):
-        if User.objects.filter(email=value).exists():
-            raise serializers.ValidationError("Bu e-posta adresi zaten kullanılıyor.")
-        return value
+    def validate(self, attrs):
+        # Email veya username'den birini al (email öncelikli)
+        email = attrs.get('email') or attrs.get('username')
+        
+        if not email:
+            raise serializers.ValidationError({"email": "E-posta adresi gereklidir."})
+        
+        # Email'i normalize et
+        email = email.lower().strip()
+        
+        # Email format kontrolü (EmailField zaten yapıyor ama tekrar kontrol edelim)
+        if User.objects.filter(email=email).exists():
+            raise serializers.ValidationError({"email": "Bu e-posta adresi zaten kullanılıyor."})
+        
+        # Username kontrolü (username = email olduğu için)
+        if User.objects.filter(username=email).exists():
+            raise serializers.ValidationError({"email": "Bu e-posta adresi zaten kullanılıyor."})
+        
+        # Username ve email senkronizasyonu
+        attrs['email'] = email
+        attrs['username'] = email
+        
+        return attrs
 
     def create(self, validated_data):
         email = validated_data['email']
         password = validated_data['password']
-        phone = validated_data.get('phone', '')
-        city = validated_data.get('city', '')
-        district = validated_data.get('district', '')
 
-        # Kullanıcı oluştur
+        # Kullanıcı oluştur (username = email)
         user = User.objects.create_user(
-            username=email,  # Email'i username olarak kullan
+            username=email,
             email=email,
             password=password
         )
 
-        # Member rolünü ata
-        try:
-            member_role = Role.objects.get(slug='member')
-            UserRole.objects.create(user=user, role=member_role)
-        except Role.DoesNotExist:
-            # Role yoksa oluştur (fallback)
-            member_role = Role.objects.create(name='Üye', slug='member')
-            UserRole.objects.create(user=user, role=member_role)
+        # Varsayılan member rolünü ata
+        member_role, _ = Role.objects.get_or_create(
+            slug='member',
+            defaults={'name': 'Member'}
+        )
+        UserRole.objects.update_or_create(
+            user=user,
+            defaults={'role': member_role}
+        )
 
-        # Seller grubuna ekle
-        try:
-            seller_group = Group.objects.get(name='seller')
-            user.groups.add(seller_group)
-        except Group.DoesNotExist:
-            # Group yoksa oluştur (fallback)
-            seller_group = Group.objects.create(name='seller')
-            user.groups.add(seller_group)
-
-        # Profil bilgilerini kaydet (MemberProfile varsa)
-        # Şimdilik user modeline direkt kaydediyoruz
-        # İleride MemberProfile modeli eklendiğinde oraya taşınabilir
+        # MemberProfile otomatik oluştur
+        MemberProfile.objects.get_or_create(user=user)
 
         return user
 
 
 class LoginSerializer(serializers.Serializer):
-    email = serializers.EmailField(required=True)
+    username = serializers.CharField(required=False)  # Geriye dönük uyumluluk için
+    email = serializers.EmailField(required=False)
     password = serializers.CharField(
         write_only=True,
         required=True,
@@ -72,25 +78,66 @@ class LoginSerializer(serializers.Serializer):
     )
 
     def validate(self, attrs):
-        email = attrs.get('email')
+        from django.contrib.auth import authenticate
+        
+        identifier = (attrs.get('email') or attrs.get('username') or '').strip()
         password = attrs.get('password')
-
-        if email and password:
-            try:
-                user = User.objects.get(email=email)
-            except User.DoesNotExist:
-                raise serializers.ValidationError("E-posta veya şifre hatalı.")
-
-            if not user.check_password(password):
-                raise serializers.ValidationError("E-posta veya şifre hatalı.")
-
-            if not user.is_active:
-                raise serializers.ValidationError("Hesabınız aktif değil.")
-
-            attrs['user'] = user
+        
+        if not identifier:
+            raise serializers.ValidationError(
+                {"non_field_errors": ["E-posta ve şifre zorunludur."]}
+            )
+        
+        if not password:
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Şifre gereklidir."]}
+            )
+        
+        # E-posta mı, username mi?
+        if "@" in identifier:
+            # E-posta → case-insensitive ara
+            email = identifier.lower()
+            user_obj = User.objects.filter(email__iexact=email).first()
+            
+            if user_obj is None:
+                raise serializers.ValidationError(
+                    {"non_field_errors": ["Geçersiz e-posta adresi veya şifre."]}
+                )
+            
+            # Bulunan user'ın gerçek username'i ile authenticate et
+            user = authenticate(
+                request=self.context.get('request'),
+                username=user_obj.username,
+                password=password
+            )
         else:
-            raise serializers.ValidationError("E-posta ve şifre gereklidir.")
-
+            # Username → case-insensitive ara
+            username = identifier.lower()
+            user_obj = User.objects.filter(username__iexact=username).first()
+            
+            if user_obj is None:
+                raise serializers.ValidationError(
+                    {"non_field_errors": ["Geçersiz e-posta adresi veya şifre."]}
+                )
+            
+            # Bulunan user'ın gerçek username'i ile authenticate et
+            user = authenticate(
+                request=self.context.get('request'),
+                username=user_obj.username,
+                password=password
+            )
+        
+        if user is None:
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Geçersiz e-posta adresi veya şifre."]}
+            )
+        
+        if not user.is_active:
+            raise serializers.ValidationError(
+                {"non_field_errors": ["Hesabınız aktif değil."]}
+            )
+        
+        attrs['user'] = user
         return attrs
 
 

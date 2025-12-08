@@ -11,9 +11,8 @@ ROLES = [
 ]
 
 # RBAC V2 grupları
-GROUPS = [
-    {"name": "seller", "description": "Satıcı grubu (eski seller_listing kullanıcıları)"},
-]
+# Not: Seller grubu artık kullanılmamaktadır
+GROUPS = []
 
 
 class Command(BaseCommand):

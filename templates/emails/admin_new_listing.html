@@ -1,0 +1,10 @@
+Yeni ilan gönderildi.
+
+İlan Bilgileri:
+- Başlık: {{ listing.title }}
+- Sahibi: {{ user.username }} ({{ user.email }})
+- Fiyat: {{ listing.price }} {{ listing.currency }}
+- Durum: {{ listing.get_status_display }}
+- Oluşturulma Tarihi: {{ listing.created_at|date:"d.m.Y H:i" }}
+
+YATTA ekibi

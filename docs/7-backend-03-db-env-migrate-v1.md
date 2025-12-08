@@ -20,8 +20,25 @@ DJANGO_SECRET_KEY=CHANGE_ME_STRONG_SECRET
 ALLOWED_HOSTS=yatta.com.tr,api.yatta.com.tr,127.0.0.1,localhost
 CSRF_TRUSTED_ORIGINS=https://yatta.com.tr,https://api.yatta.com.tr
 CORS_ALLOWED_ORIGINS=https://yatta.com.tr
+CORS_ALLOW_CREDENTIALS=True
 USE_X_FORWARDED_HOST=True
 SECURE_PROXY_SSL_HEADER=HTTP_X_FORWARDED_PROTO,https
+
+# Cookie JWT Authentication (Güncel 2025-12-03)
+JWT_SECRET_KEY=CHANGE_ME_JWT_SECRET_KEY
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_LIFETIME=86400
+JWT_REFRESH_TOKEN_LIFETIME=604800
+
+# Email Setup (Güncel 2025-11-26)
+# NOT: Şifre güvenlik nedeniyle düzenli olarak değiştirilmelidir
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=mail.yatta.com.tr
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=destek@yatta.com.tr
+EMAIL_HOST_PASSWORD=Yatta1096.
+DEFAULT_FROM_EMAIL=destek@yatta.com.tr
 
 # Statik/Medya
 STATIC_ROOT=/home/yatta/apps/backend/staticfiles
@@ -63,6 +80,23 @@ python manage.py migrate && python manage.py collectstatic --noinput
 ```
 
 **Beklenen Çıktı:** `System check identified no issues`, migrations uygulandı, statikler kopyalandı.
+
+### Yeni Migration'lar (Güncel 2025-12-01)
+
+**Migration: `0010_alter_listing_engine_info_note.py`**
+- **Amaç:** `Listing.engine_info_note` alanını opsiyonel yapmak (null=True, blank=True)
+- **Komut:**
+```bash
+python manage.py migrate main_app 0010
+```
+
+**Beklenen Çıktı:**
+```
+Running migrations:
+  Applying main_app.0010_alter_listing_engine_info_note... OK
+```
+
+**Not:** Bu migration, `engine_info_note` alanının null değer alabilmesini sağlar. Mevcut kayıtlar etkilenmez.
 
 ---
 
@@ -239,8 +273,11 @@ EOF
 ## 8) Checklist
 
 - [ ] `.env` yerinde ve dolu (PROD)  
+- [ ] Cookie JWT ayarları `.env` dosyasına eklendi (`CORS_ALLOW_CREDENTIALS=True`, `JWT_SECRET_KEY`, vb.)
+- [ ] Email ayarları `.env` dosyasına eklendi (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`)
 - [ ] `python manage.py check` sorunsuz  
 - [ ] `migrate` ve `collectstatic` başarılı  
+- [ ] Migration `0010_alter_listing_engine_info_note` uygulandı (varsa)
 - [ ] `python3 manage.py seed_roles` başarılı  
 - [ ] `python3 manage.py cleanup_roles_v2` başarılı  
 - [ ] RBAC V2 sağlık testi geçti  
@@ -249,5 +286,5 @@ EOF
 
 ---
 
-**Son Güncelleme:** 24 Kasım 2025 — Veritabanı karşılaştırma scripti kullanımı eklendi
+**Son Güncelleme:** 03 Aralık 2025 — Cookie JWT authentication sistemi tamamlandı. Frontend'de `credentials: "include"` eklendi.
 

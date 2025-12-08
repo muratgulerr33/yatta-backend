@@ -47,6 +47,11 @@ class ListingMediaSerializer(serializers.ModelSerializer):
 class ListingSerializer(serializers.ModelSerializer):
     owner = serializers.ReadOnlyField(source="owner.username")
     media = ListingMediaSerializer(many=True, read_only=True)
+    engine_info_note = serializers.CharField(
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
     
     class Meta:
         model = Listing
