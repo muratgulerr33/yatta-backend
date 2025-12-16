@@ -103,7 +103,6 @@ class Listing(TimeStampedModel):
     # V1 Domain Alanları - Tekne Kimlik
     year_built = models.PositiveIntegerField(null=True, blank=True)
     brand_name = models.CharField(max_length=100, blank=True)
-    model_name = models.CharField(max_length=100, blank=True)
     country_of_registry = models.CharField(max_length=10, choices=RegistryCountry.choices, default=RegistryCountry.TR)
     
     # V1 Domain Alanları - Boyut & Kapasite

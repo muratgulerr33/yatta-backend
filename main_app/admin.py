@@ -22,7 +22,7 @@ class ListingMediaInline(admin.TabularInline):
 @admin.register(Listing)
 class ListingAdmin(admin.ModelAdmin):
     list_display = ("id", "title", "owner", "status", "boat_type", "location_province", "year_built", "price", "price_on_request", "currency", "updated_at")
-    search_fields = ("title", "slug", "owner__username", "brand_name", "model_name", "location_province", "location_district")
+    search_fields = ("title", "slug", "owner__username", "brand_name", "location_province", "location_district")
     list_filter = ("status", "currency", "boat_type", "hull_type", "seller_type", "price_on_request")
     autocomplete_fields = ("owner",)
     inlines = [ListingMediaInline]
@@ -41,7 +41,7 @@ class ListingAdmin(admin.ModelAdmin):
             "fields": ("boat_type", "location_province", "location_district")
         }),
         ("Tekne Kimlik", {
-            "fields": ("year_built", "brand_name", "model_name", "country_of_registry")
+            "fields": ("year_built", "brand_name", "country_of_registry")
         }),
         ("Boyut & Kapasite", {
             "fields": ("length_m", "beam_m", "capacity_people", "cabin_count")

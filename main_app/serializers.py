@@ -46,6 +46,7 @@ class ListingMediaSerializer(serializers.ModelSerializer):
 
 class ListingSerializer(serializers.ModelSerializer):
     owner = serializers.ReadOnlyField(source="owner.username")
+    owner_id = serializers.ReadOnlyField(source="owner.id")
     media = ListingMediaSerializer(many=True, read_only=True)
     engine_info_note = serializers.CharField(
         required=False,
@@ -56,14 +57,14 @@ class ListingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Listing
         fields = [
-            "id", "owner", "title", "slug", "description",
+            "id", "owner", "owner_id", "title", "slug", "description",
             "price", "currency", "status", "created_at", "updated_at",
             # V1 Sistem Alanları
             "category_key", "category_label", "country_code", "price_on_request",
             # V1 Domain Alanları - Tür ve Konum
             "boat_type", "location_province", "location_district",
             # V1 Domain Alanları - Tekne Kimlik
-            "year_built", "brand_name", "model_name", "country_of_registry",
+            "year_built", "brand_name", "country_of_registry",
             # V1 Domain Alanları - Boyut & Kapasite
             "length_m", "beam_m", "capacity_people", "cabin_count",
             # V1 Domain Alanları - Gövde & Ruhsat / Kullanım
@@ -75,7 +76,7 @@ class ListingSerializer(serializers.ModelSerializer):
             # Media
             "media",
         ]
-        read_only_fields = ["id", "owner", "slug", "created_at", "updated_at", "media"]
+        read_only_fields = ["id", "owner", "owner_id", "slug", "created_at", "updated_at", "media"]
     
     def validate(self, attrs):
         """V1 zorunlu alan validasyonları"""
@@ -86,7 +87,6 @@ class ListingSerializer(serializers.ModelSerializer):
             "location_district": "İlçe",
             "year_built": "İnşa yılı",
             "brand_name": "Marka adı",
-            "model_name": "Model adı",
             "length_m": "Uzunluk (metre)",
             "capacity_people": "Kişi kapasitesi",
             "cabin_count": "Kabin sayısı",

@@ -7,6 +7,7 @@ from rest_framework.generics import RetrieveAPIView
 from django.db import transaction
 from django.db.models import Max, Q
 from django.shortcuts import get_object_or_404
+from decimal import Decimal, InvalidOperation
 
 from core.permissions import (
     IsAdmin, IsPartner, IsMember, IsListingOwner, _user_role_slug
@@ -69,18 +70,19 @@ class ListingViewSet(viewsets.ModelViewSet):
                 price_on_request_bool = price_on_request.lower() in ("true", "1", "yes")
                 qs = qs.filter(price_on_request=price_on_request_bool)
             
+            # price filters (Decimal)
             min_price = self.request.query_params.get("min_price")
             if min_price:
                 try:
-                    qs = qs.filter(price__gte=float(min_price))
-                except (ValueError, TypeError):
+                    qs = qs.filter(price__gte=Decimal(min_price))
+                except (InvalidOperation, ValueError):
                     pass
             
             max_price = self.request.query_params.get("max_price")
             if max_price:
                 try:
-                    qs = qs.filter(price__lte=float(max_price))
-                except (ValueError, TypeError):
+                    qs = qs.filter(price__lte=Decimal(max_price))
+                except (InvalidOperation, ValueError):
                     pass
             
             year_built_min = self.request.query_params.get("year_built_min")
@@ -96,6 +98,34 @@ class ListingViewSet(viewsets.ModelViewSet):
                     qs = qs.filter(year_built__lte=int(year_built_max))
                 except (ValueError, TypeError):
                     pass
+            
+            # length filters (Decimal) -> Listing.length_m
+            length_min = self.request.query_params.get("length_min")
+            if length_min:
+                try:
+                    qs = qs.filter(length_m__gte=Decimal(length_min))
+                except (InvalidOperation, ValueError):
+                    pass
+            
+            length_max = self.request.query_params.get("length_max")
+            if length_max:
+                try:
+                    qs = qs.filter(length_m__lte=Decimal(length_max))
+                except (InvalidOperation, ValueError):
+                    pass
+            
+            # search filters (brand/model + varsa title/description)
+            search = self.request.query_params.get("search")
+            if search:
+                q = Q(brand_name__icontains=search) | Q(model_name__icontains=search)
+                
+                # güvenli ek alanlar (varsa)
+                if hasattr(Listing, "title"):
+                    q |= Q(title__icontains=search)
+                if hasattr(Listing, "description"):
+                    q |= Q(description__icontains=search)
+                
+                qs = qs.filter(q)
             
             return qs
         

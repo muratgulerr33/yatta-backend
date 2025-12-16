@@ -27,7 +27,9 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-@9o4wfn=_zu95xrc@%nz=#9+h1
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 # ALLOWED_HOSTS env'den okunur (virgülle ayrılmış)
 _allowed_hosts_env = os.getenv('ALLOWED_HOSTS', '')
-ALLOWED_HOSTS = [host.strip() for host in _allowed_hosts_env.split(',')] if _allowed_hosts_env else ['api.yatta.com.tr', 'yatta.com.tr', '185.247.118.58', 'localhost', '127.0.0.1']
+# Local network'ten erişim için 0.0.0.0 veya local IP eklenebilir
+# Örnek: ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.1.100']
+ALLOWED_HOSTS = [host.strip() for host in _allowed_hosts_env.split(',')] if _allowed_hosts_env else ['api.yatta.com.tr', 'yatta.com.tr', '185.247.118.58', 'localhost', '127.0.0.1', '0.0.0.0']
 
 # --- Uygulamalar ---
 INSTALLED_APPS = [
@@ -40,12 +42,15 @@ INSTALLED_APPS = [
     'core',  # Core app (management commands için gerekli)
     'main_app',
     'accounts',
+    'chat',
+    'rtc',  # Real-time communication (LiveKit)
 
     # 3rd party apps
     'rest_framework',
     'rest_framework_simplejwt',  # JWT authentication için
     'corsheaders',
     'ai',
+    'channels',  # WebSocket/Channels desteği
     
 ]
 
@@ -80,6 +85,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'core.wsgi.application'
+ASGI_APPLICATION = "core.asgi.application"
 
 # --- Veritabanı ---
 # PostgreSQL için connection pooling ayarları (şu anda SQLite kullanılıyor)
@@ -138,15 +144,21 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # --- CORS Ayarları ---
-CORS_ALLOWED_ORIGINS = [
-    "https://app.yatta.com.tr",
-    "https://yatta.com.tr",
-    "http://localhost:3000",  # Development için
-    "http://127.0.0.1:3000",  # Development için
-]
+# CORS allowed origins - env'den okunur, yoksa default değerler
+_cors_origins_env = os.getenv('CORS_ALLOWED_ORIGINS', '')
+if _cors_origins_env:
+    CORS_ALLOWED_ORIGINS = [origin.strip() for origin in _cors_origins_env.split(',')]
+else:
+    CORS_ALLOWED_ORIGINS = [
+        "http://127.0.0.1:3000",  # Local development
+        "http://localhost:3000",  # Local development
+        "http://192.168.1.26:3000",  # Local network (telefon test için)
+        "https://app.yatta.com.tr",  # Production
+        "https://yatta.com.tr",  # Production
+    ]
 
-# CORS credentials (cookie/authentication için)
-CORS_ALLOW_CREDENTIALS = True
+# CORS credentials (cookie/authentication için) - env'den okunur
+CORS_ALLOW_CREDENTIALS = os.getenv('CORS_ALLOW_CREDENTIALS', 'True').lower() == 'true'
 
 # CORS headers
 CORS_ALLOW_HEADERS = [
@@ -161,12 +173,15 @@ CORS_ALLOW_HEADERS = [
     'x-requested-with',
 ]
 
-# CSRF trusted origins (HTTPS frontend için) - env'den okunur
+# CSRF trusted origins - env'den okunur, yoksa local development için default
 _csrf_origins_env = os.getenv('CSRF_TRUSTED_ORIGINS', '')
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in _csrf_origins_env.split(',')] if _csrf_origins_env else [
-    "https://yatta.com.tr",
-    "https://api.yatta.com.tr",
-    "http://localhost:3000",  # Development için
+    "http://127.0.0.1:3000",  # Local development
+    "http://127.0.0.1:8000",  # Local backend
+    "http://localhost:3000",  # Local development
+    "http://localhost:8000",  # Local backend
+    "https://yatta.com.tr",  # Production
+    "https://api.yatta.com.tr",  # Production
 ]
 
 # --- Varsayılan Birincil Anahtar Alanı ---
@@ -222,3 +237,22 @@ SIMPLE_JWT = {
     'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
     'TOKEN_TYPE_CLAIM': 'token_type',
 }
+
+# Channels Configuration
+# Redis Channel Layer (multi-process ve restart sonrası state korunur)
+REDIS_HOST = os.getenv('REDIS_HOST', '127.0.0.1')
+REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [(REDIS_HOST, REDIS_PORT)],
+        },
+    }
+}
+
+# LiveKit Configuration
+LIVEKIT_URL = os.getenv('LIVEKIT_URL', 'wss://yatta-next-django-x7wy7sfs.livekit.cloud')
+LIVEKIT_API_KEY = os.getenv('LIVEKIT_API_KEY', 'API38WQxzRE7jkZ')
+LIVEKIT_API_SECRET = os.getenv('LIVEKIT_API_SECRET', 'bBIfxlJEG81H5ehHuvRWtQ4lIl1kHe3NfxxNUsq3xgVC')

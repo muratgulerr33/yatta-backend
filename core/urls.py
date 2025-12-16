@@ -13,6 +13,8 @@ urlpatterns = [
     path('api/ai/', include('ai.urls')),
     path('api/v1/', include('main_app.urls_api')),
     path('api/v1/accounts/', include('accounts.urls')),
+    path('api/v1/chat/', include('chat.urls')),
+    path('api/v1/rtc/', include('rtc.urls')),
 ]
 
 if settings.DEBUG:

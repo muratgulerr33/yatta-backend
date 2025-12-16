@@ -1,0 +1,59 @@
+Python 3.13.1
+5.2.7
+Name: Django
+Version: 5.2.7
+Summary: A high-level Python web framework that encourages rapid development and clean, pragmatic design.
+Home-page: https://www.djangoproject.com/
+Author: 
+Author-email: Django Software Foundation <foundation@djangoproject.com>
+License: BSD-3-Clause
+Location: /Users/apple/Desktop/apps/backend/.venv/lib/python3.13/site-packages
+Requires: asgiref, sqlparse
+Required-by: channels, dj-database-url, django-cors-headers, djangorestframework, djangorestframework-simplejwt
+---
+Name: channels
+Version: 4.0.0
+Summary: Brings async, event-driven capabilities to Django 3.2 and up.
+Home-page: http://github.com/django/channels
+Author: Django Software Foundation
+Author-email: foundation@djangoproject.com
+License: BSD
+Location: /Users/apple/Desktop/apps/backend/.venv/lib/python3.13/site-packages
+Requires: asgiref, Django
+Required-by: 
+---
+Name: djangorestframework
+Version: 3.16.1
+Summary: Web APIs for Django, made easy.
+Home-page: https://www.django-rest-framework.org/
+Author: Tom Christie
+Author-email: tom@tomchristie.com
+License: BSD
+Location: /Users/apple/Desktop/apps/backend/.venv/lib/python3.13/site-packages
+Requires: django
+Required-by: djangorestframework-simplejwt
+30 objects imported automatically (use -v 2 for details).
+
+ASGI_APPLICATION=
+core.asgi.application
+
+INSTALLED_APPS (channels/chat):
+['chat', 'channels']
+
+CHANNEL_LAYERS=
+{'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}}
+
+ALLOWED_HOSTS=
+['127.0.0.1', 'localhost']
+
+CSRF_TRUSTED_ORIGINS=
+['http://127.0.0.1:3000',
+ 'http://127.0.0.1:8000',
+ 'http://localhost:3000',
+ 'http://localhost:8000']
+
+COOKIE SETTINGS:
+SESSION_COOKIE_SECURE= False
+CSRF_COOKIE_SECURE= False
+SESSION_COOKIE_SAMESITE= Lax
+CSRF_COOKIE_SAMESITE= Lax

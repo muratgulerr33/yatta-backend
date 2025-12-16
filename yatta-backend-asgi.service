@@ -1,0 +1,19 @@
+[Unit]
+Description=Yatta Django Backend ASGI (WebSocket Server)
+After=network.target redis-server.service
+Requires=redis-server.service
+
+[Service]
+Type=simple
+User=yatta
+WorkingDirectory=/home/yatta/apps/backend
+ExecStart=/home/yatta/apps/backend/.venv/bin/daphne -b 127.0.0.1 -p 8001 core.asgi:application
+Restart=always
+RestartSec=5
+Environment="DJANGO_SETTINGS_MODULE=core.settings"
+Environment="PYTHONUNBUFFERED=1"
+# .env dosyasını yükle (Redis ve diğer config için)
+EnvironmentFile=/home/yatta/apps/backend/.env
+
+[Install]
+WantedBy=multi-user.target
